@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Adople Notes</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 0;
+    }
+
+    .container {
+      width: 500px;
+      margin: 80px auto;
+      background: white;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      margin-bottom: 20px;
+      color: #333;
+      text-align: center;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 10px;
+    }
+
+    input {
+      flex: 1;
+      padding: 10px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+
+    button {
+      padding: 10px 15px;
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    button:hover {
+      background: #1e40af;
+    }
+
+    ul {
+      margin-top: 20px;
+      padding: 0;
+      list-style: none;
+    }
+
+    li {
+      background: #f1f5f9;
+      padding: 10px;
+      border-radius: 5px;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>Adople Notes</h1>
+
+    <div class="input-group">
+      <input type="text" id="noteInput" placeholder="Enter note">
+      <button onclick="addNote()">Add</button>
+    </div>
+
+    <ul id="notesList"></ul>
+  </div>
+
+  <script>
+    async function fetchNotes() {
+      const res = await fetch("/notes");
+      const data = await res.json();
+
+      const list = document.getElementById("notesList");
+      list.innerHTML = "";
+
+      data.forEach(note => {
+        const li = document.createElement("li");
+        li.textContent = note.content;
+        list.appendChild(li);
+      });
+    }
+
+    async function addNote() {
+      const input = document.getElementById("noteInput");
+      const content = input.value;
+
+      if (!content) return alert("Enter note");
+
+      await fetch("/notes", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ content })
+      });
+
+      input.value = "";
+      fetchNotes();
+    }
+
+    fetchNotes();
+  </script>
+
+</body>
+</html>
